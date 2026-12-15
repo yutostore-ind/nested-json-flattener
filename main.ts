@@ -93,6 +93,7 @@ const posById = new Array(nCols);
 for (let i = 0; i < nCols; i++) posById[colIdByName.get(sortedNames[i])] = i;
 
 function escapeCell(s) {
+  if (s.length === 0) return s;
   if (
     s.indexOf(',') === -1 &&
     s.indexOf('"') === -1 &&
@@ -105,13 +106,14 @@ function escapeCell(s) {
 }
 
 let out = sortedNames.map(escapeCell).join(',') + '\n';
-const denseCells = nCols > 0 ? new Array(nCols).fill('') : null;
+let denseCells = null; // allocated lazily, only if a dense row appears
 
 for (let r = 0; r < flatRows.length; r++) {
   const pairs = flatRows[r];
   const m = pairs.length / 2;
   if (m > 64 && nCols < m * 4) {
     // Dense row: place into the reused full-width array and join it.
+    if (denseCells === null) denseCells = new Array(nCols).fill('');
     for (let i = 0; i < pairs.length; i += 2) {
       denseCells[posById[pairs[i]]] = escapeCell(pairs[i + 1]);
     }
